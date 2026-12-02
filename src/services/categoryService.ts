@@ -1,19 +1,42 @@
 import { notFound } from "@tanstack/react-router";
+import type { Category } from "../interfaces/category";
 
-export async function getCategoryByName(name: string) {
-    const params = new URLSearchParams({ page: '1', limit: '1', search: name });
+interface CategorySearchResponse {
+    categories: Category[];
+}
+
+function normalizeCategoryIdentifier(value: string): string {
+    return value
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "-");
+}
+
+export async function getCategoryByName(name: string): Promise<Category> {
+    const params = new URLSearchParams({
+        page: "1",
+        limit: "100",
+        search: name,
+    });
 
     const response = await fetch(`http://localhost:3000/categories?${params.toString()}`);
 
+    if (response.status === 404) throw notFound();
     if (!response.ok) {
-        throw notFound();
+        throw new Error(`Erro ao buscar categoria: ${response.statusText}`);
     }
 
-    const result = await response.json();
+    const result: CategorySearchResponse = await response.json();
+    const identifier = normalizeCategoryIdentifier(name);
+    const category = result.categories.find(
+        (item) =>
+            normalizeCategoryIdentifier(item.slug) === identifier ||
+            normalizeCategoryIdentifier(item.name) === identifier,
+    );
 
-    if (!result.data || result.data.length === 0) {
-        throw notFound();
-    }
+    if (!category) throw notFound();
 
-    return result.data[0];
+    return category;
 }

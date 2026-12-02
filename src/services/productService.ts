@@ -1,3 +1,4 @@
+import { notFound } from "@tanstack/react-router";
 import type { Product } from "../interfaces/product";
 
 const API_BASE_URL = "http://localhost:3000";
@@ -13,6 +14,26 @@ interface ProductResponse {
   total: number;
   page: number;
   limit: number;
+}
+
+function normalizeProduct(product: Product): Product {
+  return { ...product, price: Number(product.price) };
+}
+
+function normalizeProductResponse(response: ProductResponse): ProductResponse {
+  return { ...response, data: response.data.map(normalizeProduct) };
+}
+
+export async function getProductById(productId: number): Promise<Product> {
+  const response = await fetch(`${API_BASE_URL}/products/${productId}`);
+
+  if (response.status === 404) throw notFound();
+  if (!response.ok) {
+    throw new Error(`Erro ao buscar produto: ${response.statusText}`);
+  }
+
+  const product: Product = await response.json();
+  return normalizeProduct(product);
 }
 
 export async function getProducts({
@@ -31,7 +52,8 @@ export async function getProducts({
     if (!response.ok)
       throw new Error(`Erro ao buscar produtos: ${response.statusText}`);
 
-    return await response.json();
+    const result: ProductResponse = await response.json();
+    return normalizeProductResponse(result);
   } catch (error) {
     if (error instanceof Error) throw error;
 
@@ -55,6 +77,6 @@ export async function getProductByCategoryId(
         throw new Error(`Erro ao buscar produtos da categoria: ${response.statusText}`);
     }
 
-    const result = await response.json();
-    return result.data[0];
+    const result: ProductResponse = await response.json();
+    return normalizeProductResponse(result);
 }
