@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { CartContext } from "../../contexts/CartContext";
+import { CartContext } from "../../contexts/CartContext/CartContext";
 import IconCart from "@/assets/images/icon-cart.png";
 
 interface CartButtonProps {
