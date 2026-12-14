@@ -1,10 +1,37 @@
-import { useRegisterForm } from "./register-form.schema";
+import { useNavigate } from "@tanstack/react-router";
+import { useAuth } from "../../contexts/AuthContext/AuthContext";
+import { useRegisterForm, type RegisterFormData } from "./register-form.schema";
+import { useState } from "react";
 
 export const RegisterForm = () => {
-  const { register, errors, isSubmitting } = useRegisterForm();
+  const [error, setError] = useState<string | null>(null);
+
+  const { register, errors, isSubmitting, handleSubmit } = useRegisterForm();
+
+  const { singUp } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleRegisterUser(data: RegisterFormData) {
+    const { confirmPassword, ...dataWithoutConfirmPassword } = data;
+
+    setError(null); // Limpa o erro anterior antes de tentar registrar o usuário
+
+    try {
+      await singUp(dataWithoutConfirmPassword);
+      navigate({ to: "/" });
+    } catch (error) {
+      if (error instanceof Error) {
+        console.error("Erro ao registrar usuário:", error.message);
+        setError(error.message);
+      } else {
+        console.error("Erro ao registrar usuário:", error);
+        setError("Erro ao registrar usuário");
+      }
+    }
+  }
 
   return (
-    <form className="text-black">
+    <form className="text-black" onSubmit={handleSubmit(handleRegisterUser)}>
       {/* Campo de email */}
       <div>
         <label className="text-xs text-gray-600">E-mail*</label>
@@ -14,7 +41,9 @@ export const RegisterForm = () => {
           {...register("email")}
         />
 
-        {errors.email && <p className="text-xs text-error mt-1">{errors.email.message}</p>}
+        {errors.email && (
+          <p className="text-xs text-error mt-1">{errors.email.message}</p>
+        )}
       </div>
 
       {/* Campo de senha */}
@@ -26,7 +55,9 @@ export const RegisterForm = () => {
           {...register("password")}
         />
 
-        {errors.password && <p className="text-xs text-error mt-1">{errors.password.message}</p>}
+        {errors.password && (
+          <p className="text-xs text-error mt-1">{errors.password.message}</p>
+        )}
       </div>
 
       {/* Campo de confirmar senha */}
@@ -38,7 +69,11 @@ export const RegisterForm = () => {
           {...register("confirmPassword")}
         />
 
-        {errors.confirmPassword && <p className="text-xs text-error mt-1">{errors.confirmPassword.message}</p>}
+        {errors.confirmPassword && (
+          <p className="text-xs text-error mt-1">
+            {errors.confirmPassword.message}
+          </p>
+        )}
       </div>
 
       {/* Campo de nome */}
@@ -50,7 +85,9 @@ export const RegisterForm = () => {
           {...register("firstName")}
         />
 
-        {errors.firstName && <p className="text-xs text-error mt-1">{errors.firstName.message}</p>}
+        {errors.firstName && (
+          <p className="text-xs text-error mt-1">{errors.firstName.message}</p>
+        )}
       </div>
 
       {/* Campo de sobrenome */}
@@ -62,7 +99,9 @@ export const RegisterForm = () => {
           {...register("lastName")}
         />
 
-        {errors.lastName && <p className="text-xs text-error mt-1">{errors.lastName.message}</p>}
+        {errors.lastName && (
+          <p className="text-xs text-error mt-1">{errors.lastName.message}</p>
+        )}
       </div>
 
       {/* Campo de CPF */}
@@ -74,7 +113,9 @@ export const RegisterForm = () => {
           {...register("cpf")}
         />
 
-        {errors.cpf && <p className="text-xs text-error mt-1">{errors.cpf.message}</p>}
+        {errors.cpf && (
+          <p className="text-xs text-error mt-1">{errors.cpf.message}</p>
+        )}
       </div>
 
       {/* Campo de data de nascimento */}
@@ -86,7 +127,9 @@ export const RegisterForm = () => {
           {...register("birthDate")}
         />
 
-        {errors.birthDate && <p className="text-xs text-error mt-1">{errors.birthDate.message}</p>}
+        {errors.birthDate && (
+          <p className="text-xs text-error mt-1">{errors.birthDate.message}</p>
+        )}
       </div>
 
       {/* Campo de celular */}
@@ -98,10 +141,19 @@ export const RegisterForm = () => {
           {...register("phone")}
         />
 
-        {errors.phone && <p className="text-xs text-error mt-1">{errors.phone.message}</p>}
+        {errors.phone && (
+          <p className="text-xs text-error mt-1">{errors.phone.message}</p>
+        )}
       </div>
 
-      <button disabled={isSubmitting} className="bg-accent text-white font-semibold uppercase rounded-md py-3 transition-all hover:bg-accent-hover disabled:opacity-50 w-full mt-4 cursor-pointer">{isSubmitting ? "Enviando..." : "Continuar"}</button>
+      <button
+        disabled={isSubmitting}
+        className="bg-accent text-white font-semibold uppercase rounded-md py-3 transition-all hover:bg-accent-hover disabled:opacity-50 w-full mt-4 cursor-pointer"
+      >
+        {isSubmitting ? "Enviando..." : "Continuar"}
+      </button>
+
+      { error && <p className="text-red-500 text-sm mt-4 text-center">{error}</p> }
     </form>
   );
 };

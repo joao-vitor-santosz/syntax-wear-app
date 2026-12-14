@@ -55,9 +55,10 @@ export const LoginForm = () => {
 
             { errors.password && <span className="text-red-500 text-sm">{errors.password.message}</span> }
 
-            { error && <span className="text-red-500 text-sm">{error}</span> }
 
             <button className="bg-[#212A2F] w-full p-3.5 rounded-[1px] cursor-pointer text-white disabled:opacity-60 disabled:cursor-not-allowed" type="submit" disabled={isSubmiting}>{isSubmiting ? "Enviando..." : "Continuar"}</button>
+            
+            { error && <span className="text-red-500 text-sm">{error}</span> }
         </form>
     )
 }
