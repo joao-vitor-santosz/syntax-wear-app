@@ -24,18 +24,6 @@ function normalizeProductResponse(response: ProductResponse): ProductResponse {
   return { ...response, data: response.data.map(normalizeProduct) };
 }
 
-export async function getProductById(productId: number): Promise<Product> {
-  const response = await fetch(`${API_BASE_URL}/products/${productId}`);
-
-  if (response.status === 404) throw notFound();
-  if (!response.ok) {
-    throw new Error(`Erro ao buscar produto: ${response.statusText}`);
-  }
-
-  const product: Product = await response.json();
-  return normalizeProduct(product);
-}
-
 export async function getProducts({
   page,
   limit = DEFAULT_LIMIT,
@@ -61,27 +49,27 @@ export async function getProducts({
   }
 }
 
-// export async function getProductByCategoryId(
-//   categoryId: number,
-//   paginationParams?: GetProductParams,
-// ): Promise<ProductResponse> {
-//   const params = new URLSearchParams({
-//     page: paginationParams?.page.toString() || "1",
-//     limit: (paginationParams?.limit || DEFAULT_LIMIT).toString(),
-//     categoryId: categoryId.toString(),
-//   });
+export async function getProductByCategoryId(
+  categoryId: number,
+  paginationParams?: GetProductParams,
+): Promise<ProductResponse> {
+  const params = new URLSearchParams({
+    page: paginationParams?.page.toString() || "1",
+    limit: (paginationParams?.limit || DEFAULT_LIMIT).toString(),
+    categoryId: categoryId.toString(),
+  });
 
-//   const response = await fetch(`${API_BASE_URL}/products?${params.toString()}`);
+  const response = await fetch(`${API_BASE_URL}/products?${params.toString()}`);
 
-//   if (!response.ok) {
-//     throw new Error(
-//       `Erro ao buscar produtos da categoria: ${response.statusText}`,
-//     );
-//   }
+  if (!response.ok) {
+    throw new Error(
+      `Erro ao buscar produtos da categoria: ${response.statusText}`,
+    );
+  }
 
-//   const result: ProductResponse = await response.json();
-//   return normalizeProductResponse(result);
-// }
+  const result: ProductResponse = await response.json();
+  return normalizeProductResponse(result);
+}
 
 export async function getProductDetailById(id: string): Promise<Product | null> {
   const response = await fetch(`http://localhost:3000/products/${id}`);
@@ -90,5 +78,6 @@ export async function getProductDetailById(id: string): Promise<Product | null> 
     throw notFound();
   }
 
-  return await response.json();
+  const product: Product = await response.json();
+  return normalizeProduct(product);
 }

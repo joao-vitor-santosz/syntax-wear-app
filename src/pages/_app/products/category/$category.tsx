@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ProductList } from "../../../../components/ProductList";
-import { getProductByCategoryId } from "../../../../services/productService";
+
 import { getCategoryByName } from "../../../../services/categoryService";
 import { useEffect, useRef, useState } from "react";
 import type { Product } from "../../../../interfaces/product";
+import { getProductByCategoryId } from "../../../../services/productService";
 
 export const Route = createFileRoute("/_app/products/category/$category")({
   loader: async ({ params }) => {
