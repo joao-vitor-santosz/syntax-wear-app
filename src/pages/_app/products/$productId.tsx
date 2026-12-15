@@ -1,5 +1,10 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { getProductById } from "../../../services/productService";
+import {
+  createFileRoute,
+  Link,
+  notFound,
+  useLoaderData,
+} from "@tanstack/react-router";
+import { getProductDetailById } from "../../../services/productService";
 import formatCurrency from "../../../utils/format-currency";
 import { useContext } from "react";
 import { CartContext } from "../../../contexts/CartContext/CartContext";
@@ -7,21 +12,26 @@ import { CEPForm } from "../../../components/CEPForm";
 
 export const Route = createFileRoute("/_app/products/$productId")({
   loader: async ({ params }) => {
-    const productId = Number(params.productId);
-    if (!Number.isSafeInteger(productId) || productId <= 0) throw notFound();
+    const product = await getProductDetailById(params.productId);
 
-    return { product: await getProductById(productId) };
+    if (product === null) {
+      throw notFound();
+    }
+
+    return { product };
   },
   component: RouteComponent,
-  head: ({ loaderData }) => ({
-    meta: [
-      {
-        title: loaderData
-          ? `${loaderData.product.name} - Produtos - SyntaxWear`
-          : "Produto - Produtos - SyntaxWear",
-      },
-    ],
-  }),
+  head: ({ loaderData }) => {
+    if (!loaderData) {
+      return {
+        meta: [{ title: "Produto não encontrado - Produtos - SyntaxWear" }],
+      };
+    }
+
+    return {
+      meta: [{ title: `${loaderData?.product?.name} - Produtos - SyntaxWear` }],
+    };
+  },
   notFoundComponent: () => (
     <section className="container text-black text-center mb-10 pt-44 md:pt-54 pb-10 md:px-10 min-h-[80vh] flex flex-col items-center justify-center">
       <h1 className="text-3xl font-bold mb-4">Produto não encontrado</h1>
@@ -40,11 +50,11 @@ export const Route = createFileRoute("/_app/products/$productId")({
 
 function RouteComponent() {
   const { addToCart } = useContext(CartContext);
-  const { product } = Route.useLoaderData();
+  const { product } = useLoaderData({ from: Route.id });
+
   const originalPrice = product.price;
   const discountPrice = originalPrice * 0.9;
 
-  //Preço parcelado
   const inInstallmentsPrice = originalPrice / 6;
 
   return (
