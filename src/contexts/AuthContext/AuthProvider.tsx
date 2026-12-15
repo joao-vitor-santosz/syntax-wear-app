@@ -23,8 +23,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
             throw new Error("Erro ao buscar perfil do usuário");
           }
 
-          const data = await response.json();
-          setUser(data.user);
+          const data: User = await response.json();
+          setUser(data);
           setIsAuthenticated(true);
         }
         catch (error) {
