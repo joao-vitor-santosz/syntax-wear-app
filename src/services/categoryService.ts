@@ -1,5 +1,6 @@
 import { notFound } from "@tanstack/react-router";
 import type { Category } from "../interfaces/category";
+import { API_BASE_URL } from "./api";
 
 interface CategorySearchResponse {
     categories: Category[];
@@ -21,7 +22,7 @@ export async function getCategoryByName(name: string): Promise<Category> {
         search: name,
     });
 
-    const response = await fetch(`http://localhost:3000/categories?${params.toString()}`);
+    const response = await fetch(`${API_BASE_URL}/categories?${params.toString()}`);
 
     if (response.status === 404) throw notFound();
     if (!response.ok) {

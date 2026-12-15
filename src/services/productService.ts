@@ -1,7 +1,7 @@
 import { notFound } from "@tanstack/react-router";
 import type { Product } from "../interfaces/product";
+import { API_BASE_URL } from "./api";
 
-const API_BASE_URL = "http://localhost:3000";
 const DEFAULT_LIMIT = 3;
 
 interface GetProductParams {
@@ -72,7 +72,7 @@ export async function getProductByCategoryId(
 }
 
 export async function getProductDetailById(id: string): Promise<Product | null> {
-  const response = await fetch(`http://localhost:3000/products/${id}`);
+  const response = await fetch(`${API_BASE_URL}/products/${id}`);
 
   if (!response.ok) {
     throw notFound();
