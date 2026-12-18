@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useCEPForm } from "./cep-form.schema";
-import type { Adress } from "../../interfaces/adress";
+import type { Adress } from "../../interfaces/address";
 import formatCurrency from "../../utils/format-currency";
 
 const SHIPPING_BY_REGION: Record<string, number> = {
@@ -39,18 +39,14 @@ export const CEPForm = () => {
       setAddress({ ...data, shippingCost: shippingCost });
     } catch {
       setAddressError(
-        "Ocorreu um erro ao buscar o CEP, tente novamente mais tarde."
+        "Ocorreu um erro ao buscar o CEP, tente novamente mais tarde.",
       );
     }
   };
 
   return (
     <>
-      <form
-        className="flex gap-3"
-        onSubmit={handleSubmit(onSubmit)}
-        noValidate
-      >
+      <form className="flex gap-3" onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="flex flex-col flex-1">
           <input
             type="text"
@@ -76,10 +72,10 @@ export const CEPForm = () => {
           {isSubmitting ? "Calculando.." : "Calcular"}
         </button>
       </form>
-      
+
       {addressError && (
         <div className="mt-4">
-            <p className="text-error text-sm">{addressError}</p>
+          <p className="text-error text-sm">{addressError}</p>
         </div>
       )}
 
